@@ -40,6 +40,12 @@ $fn = function ($mixed, $unknown, array $array, string $string, ?Foo $fooOrNull,
     $unknown::call2(); // error: Method call ::call2() is prohibited on unknown type ($unknown)
     $array[0]->call3(); // error: Method call ->call3() is prohibited on unknown type ($array[0])
 
+    $foo->method(...);
+    Foo::staticMethod(...);
+    $mixed->call4(...); // error: Method call ->call4() is prohibited on unknown type ($mixed)
+    $mixed::call4(...); // error: Method call ::call4() is prohibited on unknown type ($mixed)
+    $string::staticMethod(...); // error: Method call ::staticMethod() is prohibited on unknown type ($string)
+
 
     $reflection->newInstance()->method(); // error: Method call ->method() is prohibited on unknown type ($reflection->newInstance())
     /** @var ReflectionClass<Foo> $reflection */

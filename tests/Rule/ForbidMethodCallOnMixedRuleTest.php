@@ -25,4 +25,11 @@ class ForbidMethodCallOnMixedRuleTest extends RuleTestCase
         $this->analyseFile(__DIR__ . '/data/ForbidMethodCallOnMixedRule/code.php');
     }
 
+    public function testPartialApplication(): void
+    {
+        self::requirePartialApplicationSupport();
+
+        $this->analyseFile(__DIR__ . '/data/ForbidMethodCallOnMixedRule/partial-application.php');
+    }
+
 }
