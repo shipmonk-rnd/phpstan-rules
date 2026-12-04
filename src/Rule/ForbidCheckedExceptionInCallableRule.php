@@ -46,7 +46,7 @@ use function array_values;
 use function explode;
 use function in_array;
 use function is_int;
-use function spl_object_hash;
+use function spl_object_id;
 use function str_contains;
 
 /**
@@ -56,12 +56,12 @@ class ForbidCheckedExceptionInCallableRule implements Rule
 {
 
     /**
-     * @var array<string, bool> spl_hash => true
+     * @var array<int, bool> spl_object_id => true
      */
     private array $allowedCallables = [];
 
     /**
-     * @var array<string, string> spl_hash => methodName
+     * @var array<int, string> spl_object_id => methodName
      */
     private array $callablesInArguments = [];
 
@@ -173,9 +173,9 @@ class ForbidCheckedExceptionInCallableRule implements Rule
             throw new LogicException('This should be ensured by using XxxCallableNode');
         }
 
-        $nodeHash = spl_object_hash($callNode);
+        $nodeId = spl_object_id($callNode);
 
-        if (isset($this->allowedCallables[$nodeHash])) {
+        if (isset($this->allowedCallables[$nodeId])) {
             return;
         }
 
@@ -185,19 +185,19 @@ class ForbidCheckedExceptionInCallableRule implements Rule
             $callerType = $scope->getType($callNode->var);
             $methodName = $callNode->name->toString();
 
-            yield from $this->processCall($scope, $callerType, $methodName, $line, $nodeHash);
+            yield from $this->processCall($scope, $callerType, $methodName, $line, $nodeId);
         }
 
         if ($callNode instanceof StaticCall && $callNode->name instanceof Identifier) {
             $callerType = $this->getStaticCallerType($callNode, $scope);
             $methodName = $callNode->name->toString();
 
-            yield from $this->processCall($scope, $callerType, $methodName, $line, $nodeHash);
+            yield from $this->processCall($scope, $callerType, $methodName, $line, $nodeId);
         }
 
         if ($callNode instanceof FuncCall && $callNode->name instanceof Name && $this->reflectionProvider->hasFunction($callNode->name, $scope)) {
             $functionReflection = $this->reflectionProvider->getFunction($callNode->name, $scope);
-            yield from $this->processThrowType($functionReflection->getThrowType(), $scope, $line, $nodeHash);
+            yield from $this->processThrowType($functionReflection->getThrowType(), $scope, $line, $nodeId);
         }
     }
 
@@ -208,9 +208,9 @@ class ForbidCheckedExceptionInCallableRule implements Rule
         ClosureReturnStatementsNode $node,
     ): Generator
     {
-        $nodeHash = spl_object_hash($node->getClosureExpr());
+        $nodeId = spl_object_id($node->getClosureExpr());
 
-        if (isset($this->allowedCallables[$nodeHash])) {
+        if (isset($this->allowedCallables[$nodeId])) {
             return;
         }
 
@@ -226,7 +226,7 @@ class ForbidCheckedExceptionInCallableRule implements Rule
                         'closure',
                         $throwPoint->getScope(),
                         $throwPoint->getNode()->getStartLine(),
-                        $this->callablesInArguments[$nodeHash] ?? null,
+                        $this->callablesInArguments[$nodeId] ?? null,
                     );
                 }
             }
@@ -245,9 +245,9 @@ class ForbidCheckedExceptionInCallableRule implements Rule
             throw new LogicException('Unexpected scope implementation');
         }
 
-        $nodeHash = spl_object_hash($node);
+        $nodeId = spl_object_id($node);
 
-        if (isset($this->allowedCallables[$nodeHash])) {
+        if (isset($this->allowedCallables[$nodeId])) {
             return;
         }
 
@@ -272,7 +272,7 @@ class ForbidCheckedExceptionInCallableRule implements Rule
                         'arrow function',
                         $throwPoint->getScope(),
                         $throwPoint->getNode()->getStartLine(),
-                        $this->callablesInArguments[$nodeHash] ?? null,
+                        $this->callablesInArguments[$nodeId] ?? null,
                     );
                 }
             }
@@ -287,13 +287,13 @@ class ForbidCheckedExceptionInCallableRule implements Rule
         Type $callerType,
         string $methodName,
         int $line,
-        string $nodeHash,
+        int $nodeId,
     ): Generator
     {
         $methodReflection = $scope->getMethodReflection($callerType, $methodName);
 
         if ($methodReflection !== null) {
-            yield from $this->processThrowType($methodReflection->getThrowType(), $scope, $line, $nodeHash);
+            yield from $this->processThrowType($methodReflection->getThrowType(), $scope, $line, $nodeId);
         }
     }
 
@@ -304,7 +304,7 @@ class ForbidCheckedExceptionInCallableRule implements Rule
         ?Type $throwType,
         Scope $scope,
         int $line,
-        string $nodeHash,
+        int $nodeId,
     ): Generator
     {
         if ($throwType === null) {
@@ -318,7 +318,7 @@ class ForbidCheckedExceptionInCallableRule implements Rule
                     'first-class-callable',
                     $scope,
                     $line,
-                    $this->callablesInArguments[$nodeHash] ?? null,
+                    $this->callablesInArguments[$nodeId] ?? null,
                 );
             }
         }
@@ -406,7 +406,7 @@ class ForbidCheckedExceptionInCallableRule implements Rule
                     continue;
                 }
 
-                [$callerClass, $methodName] = explode('::', $immediateCallerAndMethod); // @phpstan-ignore offsetAccess.notFound
+                [$callerClass, $methodName] = explode('::', $immediateCallerAndMethod);
 
                 if (
                     $methodName === $calledMethodName
@@ -443,7 +443,7 @@ class ForbidCheckedExceptionInCallableRule implements Rule
             $methodReflection = $this->getFunctionReflection($node->name, $scope);
 
         } elseif ($node instanceof FuncCall && $this->isFirstClassCallableOrClosureOrArrowFunction($node->name)) { // immediately called callable syntax
-            $this->allowedCallables[spl_object_hash($node->name)] = true;
+            $this->allowedCallables[spl_object_id($node->name)] = true;
             return;
 
         } else {
@@ -484,19 +484,19 @@ class ForbidCheckedExceptionInCallableRule implements Rule
         foreach ($args as $index => $arg) {
             $parameterIndex = $this->getParameterIndex($arg, $index, $parameters) ?? -1;
             $parameter = $parameters[$parameterIndex] ?? null;
-            $argHash = spl_object_hash($arg->value);
+            $argId = spl_object_id($arg->value);
 
             if (
                 $this->isImmediatelyInvokedCallable($methodReflection, $parameter)
                 || $this->isAllowedCheckedExceptionCallable($callerType, $methodReflection->getName(), $index)
             ) {
-                $this->allowedCallables[$argHash] = true;
+                $this->allowedCallables[$argId] = true;
             }
 
             if ($this->isFirstClassCallableOrClosureOrArrowFunction($arg->value)) {
                 $callerClass = $callerType !== null && $callerType->getObjectClassNames() !== [] ? $callerType->getObjectClassNames()[0] : null;
                 $methodReference = $callerClass !== null ? "$callerClass::{$methodReflection->getName()}" : $methodReflection->getName();
-                $this->callablesInArguments[$argHash] = $methodReference;
+                $this->callablesInArguments[$argId] = $methodReference;
             }
         }
     }
