@@ -169,7 +169,7 @@ class ForbidCheckedExceptionInCallableRule implements Rule
         Scope $scope,
     ): Generator
     {
-        if (!$callNode->isFirstClassCallable()) {
+        if (!$callNode->isPartialFunctionApplication()) {
             throw new LogicException('This should be ensured by using XxxCallableNode');
         }
 
@@ -539,10 +539,10 @@ class ForbidCheckedExceptionInCallableRule implements Rule
     {
         return $node instanceof Closure
             || $node instanceof ArrowFunction
-            || ($node instanceof MethodCall && $node->isFirstClassCallable())
-            || ($node instanceof NullsafeMethodCall && $node->isFirstClassCallable())
-            || ($node instanceof StaticCall && $node->isFirstClassCallable())
-            || ($node instanceof FuncCall && $node->isFirstClassCallable());
+            || ($node instanceof MethodCall && $node->isPartialFunctionApplication())
+            || ($node instanceof NullsafeMethodCall && $node->isPartialFunctionApplication())
+            || ($node instanceof StaticCall && $node->isPartialFunctionApplication())
+            || ($node instanceof FuncCall && $node->isPartialFunctionApplication());
     }
 
     private function buildError(

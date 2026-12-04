@@ -39,4 +39,12 @@ class RequirePreviousExceptionPassRuleTest extends RuleTestCase
         $this->analyseFile(__DIR__ . '/data/RequirePreviousExceptionPassRule/without-accept-check.php');
     }
 
+    public function testPartialApplication(): void
+    {
+        self::requirePartialApplicationSupport();
+
+        $this->reportEvenIfExceptionIsNotAcceptableByRethrownOne = false;
+        $this->analyseFile(__DIR__ . '/data/RequirePreviousExceptionPassRule/partial-application.php');
+    }
+
 }

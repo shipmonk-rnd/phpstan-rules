@@ -3,6 +3,7 @@
 namespace ShipMonk\PHPStan\Rule;
 
 use PhpParser\Node;
+use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\CallLike;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
@@ -137,11 +138,11 @@ class RequirePreviousExceptionPassRule implements Rule
         string $variableName,
     ): bool
     {
-        if ($node->isFirstClassCallable()) {
-            return false;
-        }
+        foreach ($node->getRawArgs() as $argument) {
+            if (!$argument instanceof Arg) {
+                continue; // placeholder of a first-class callable or of a partial function application
+            }
 
-        foreach ($node->getArgs() as $argument) {
             $value = $argument->value;
 
             if ($value instanceof Variable && $value->name === $variableName) {

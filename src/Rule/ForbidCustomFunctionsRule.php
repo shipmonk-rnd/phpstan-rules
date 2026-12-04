@@ -357,7 +357,7 @@ class ForbidCustomFunctionsRule implements Rule
         Scope $scope,
     ): array
     {
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return [];
         }
 
@@ -415,7 +415,7 @@ class ForbidCustomFunctionsRule implements Rule
         Scope $scope,
     ): array
     {
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return [];
         }
 

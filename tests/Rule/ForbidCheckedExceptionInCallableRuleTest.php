@@ -82,6 +82,15 @@ class ForbidCheckedExceptionInCallableRuleTest extends RuleTestCase
         ]);
     }
 
+    public function testPartialApplication(): void
+    {
+        self::requirePartialApplicationSupport();
+
+        self::$implicitThrows = false;
+        $this->checkedExceptions = ['Exception'];
+        $this->analyseFile(__DIR__ . '/data/ForbidCheckedExceptionInCallableRule/partial-application.php');
+    }
+
     /**
      * @return iterable<mixed>
      */
