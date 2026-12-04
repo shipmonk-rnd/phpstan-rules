@@ -441,6 +441,7 @@ match ($enum) {
 ```php
 function example($unknown) {
     $unknown->call(); // cannot call method on mixed
+    $unknown->call(...); // cannot create callable from method on mixed
 }
 ```
 

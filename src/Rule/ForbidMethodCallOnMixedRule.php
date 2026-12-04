@@ -10,7 +10,9 @@ use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Identifier;
 use PHPStan\Analyser\Scope;
+use PHPStan\Node\MethodCallableNode;
 use PHPStan\Node\Printer\Printer;
+use PHPStan\Node\StaticMethodCallableNode;
 use PHPStan\Rules\IdentifierRuleError;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
@@ -18,7 +20,7 @@ use PHPStan\Type\TypeUtils;
 use function sprintf;
 
 /**
- * @implements Rule<CallLike>
+ * @implements Rule<Node>
  */
 class ForbidMethodCallOnMixedRule implements Rule
 {
@@ -32,11 +34,10 @@ class ForbidMethodCallOnMixedRule implements Rule
 
     public function getNodeType(): string
     {
-        return CallLike::class;
+        return Node::class;
     }
 
     /**
-     * @param CallLike $node
      * @return list<IdentifierRuleError>
      */
     public function processNode(
@@ -46,6 +47,11 @@ class ForbidMethodCallOnMixedRule implements Rule
     {
         if ($this->checkExplicitMixed) {
             return []; // already checked by native PHPStan
+        }
+
+        // PHPStan dispatches a first-class callable and a partial function application as callable nodes, not as calls
+        if ($node instanceof MethodCallableNode || $node instanceof StaticMethodCallableNode) {
+            return $this->checkCall($node->getOriginalNode(), $scope);
         }
 
         // NullsafeMethodCall not present due to https://github.com/phpstan/phpstan/issues/9830
