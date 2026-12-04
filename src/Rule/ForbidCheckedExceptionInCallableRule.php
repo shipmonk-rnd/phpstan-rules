@@ -40,6 +40,7 @@ use PHPStan\Rules\IdentifierRuleError;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 use PHPStan\Type\Type;
+use ShipMonk\PHPStan\Helper\CallLikeHelper;
 use function array_map;
 use function array_shift;
 use function array_values;
@@ -169,7 +170,7 @@ class ForbidCheckedExceptionInCallableRule implements Rule
         Scope $scope,
     ): Generator
     {
-        if (!$callNode->isFirstClassCallable()) {
+        if (!CallLikeHelper::isPartialApplication($callNode)) {
             throw new LogicException('This should be ensured by using XxxCallableNode');
         }
 
@@ -539,10 +540,10 @@ class ForbidCheckedExceptionInCallableRule implements Rule
     {
         return $node instanceof Closure
             || $node instanceof ArrowFunction
-            || ($node instanceof MethodCall && $node->isFirstClassCallable())
-            || ($node instanceof NullsafeMethodCall && $node->isFirstClassCallable())
-            || ($node instanceof StaticCall && $node->isFirstClassCallable())
-            || ($node instanceof FuncCall && $node->isFirstClassCallable());
+            || ($node instanceof MethodCall && CallLikeHelper::isPartialApplication($node))
+            || ($node instanceof NullsafeMethodCall && CallLikeHelper::isPartialApplication($node))
+            || ($node instanceof StaticCall && CallLikeHelper::isPartialApplication($node))
+            || ($node instanceof FuncCall && CallLikeHelper::isPartialApplication($node));
     }
 
     private function buildError(

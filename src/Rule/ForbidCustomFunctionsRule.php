@@ -31,6 +31,7 @@ use PHPStan\Type\Constant\ConstantStringType;
 use PHPStan\Type\ObjectType;
 use PHPStan\Type\Type;
 use PHPStan\Type\TypeCombinator;
+use ShipMonk\PHPStan\Helper\CallLikeHelper;
 use function array_keys;
 use function array_map;
 use function count;
@@ -357,7 +358,7 @@ class ForbidCustomFunctionsRule implements Rule
         Scope $scope,
     ): array
     {
-        if ($node->isFirstClassCallable()) {
+        if (CallLikeHelper::isPartialApplication($node)) {
             return [];
         }
 
@@ -415,7 +416,7 @@ class ForbidCustomFunctionsRule implements Rule
         Scope $scope,
     ): array
     {
-        if ($node->isFirstClassCallable()) {
+        if (CallLikeHelper::isPartialApplication($node)) {
             return [];
         }
 

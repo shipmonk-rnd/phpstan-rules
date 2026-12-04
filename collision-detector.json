@@ -1,0 +1,7 @@
+{
+    "excludePaths": [
+        "tests/Rule/data/ForbidCheckedExceptionInCallableRule/partial-application.php",
+        "tests/Rule/data/ForbidCustomFunctionsRule/partial-application.php",
+        "tests/Rule/data/RequirePreviousExceptionPassRule/partial-application.php"
+    ]
+}

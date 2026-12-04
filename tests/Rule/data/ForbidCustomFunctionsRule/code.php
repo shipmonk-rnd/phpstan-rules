@@ -7,10 +7,10 @@ abstract class SomeParent {
 }
 
 class SomeClass extends SomeParent implements SomeInterface {
-    public function allowedMethod() {}
-    public function forbiddenMethod() {}
+    public function allowedMethod($arg = null) {}
+    public function forbiddenMethod($arg = null) {}
     public function forbiddenMethodOfParent() {}
-    public static function forbiddenStaticMethod() {}
+    public static function forbiddenStaticMethod($arg = null) {}
 
     public function allowedInterfaceMethod() {}
     public function forbiddenInterfaceMethod() {}

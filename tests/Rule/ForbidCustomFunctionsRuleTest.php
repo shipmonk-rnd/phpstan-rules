@@ -35,6 +35,13 @@ class ForbidCustomFunctionsRuleTest extends RuleTestCase
         $this->analyseFile(__DIR__ . '/data/ForbidCustomFunctionsRule/code.php');
     }
 
+    public function testPartialApplication(): void
+    {
+        self::requirePartialApplicationSupport();
+
+        $this->analyseFile(__DIR__ . '/data/ForbidCustomFunctionsRule/partial-application.php');
+    }
+
     public function testInvalidConfig1(): void
     {
         self::expectExceptionMessage("Unexpected forbidden function name, string expected, got 0. Usage: ['var_dump' => 'Remove debug code!'].");
